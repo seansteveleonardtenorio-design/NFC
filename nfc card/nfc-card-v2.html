@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Digital business card. Tap to call, email, visit, or follow on social media, and save the contact.">
+<meta name="theme-color" content="#c2185b">
+<meta property="og:title" content="Sean Steve Tenorio | Digital Card">
+<meta property="og:description" content="Tap to call, email, visit, or follow, and save my contact.">
+<meta property="og:type" content="website">
+<title>Sean Steve Tenorio | Digital Card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root {
+    --accent-1: #c2185b;
+    --accent-2: #ff4d8d;
+    --ink: #1b1024;
+    --muted: #6d5f75;
+    --paper: #ffffff;
+    --bg: #f6eef4;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+
+  body {
+    font-family: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 20% 10%, #ffd9ea 0%, transparent 45%),
+      radial-gradient(circle at 85% 90%, #f3c6dd 0%, transparent 40%),
+      var(--bg);
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    padding: 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------- Phone frame (flat) ---------- */
+  .phone {
+    width: 390px;
+    max-width: 100%;
+    height: 800px;
+    max-height: calc(100vh - 48px);
+    background: linear-gradient(160deg, #2a1838, #12091a 60%);
+    border-radius: 54px;
+    padding: 12px;
+    box-shadow:
+      0 40px 70px -20px rgba(120, 10, 60, .45),
+      0 18px 30px -12px rgba(0, 0, 0, .35),
+      inset 0 0 0 2px rgba(255, 255, 255, .06);
+  }
+
+  .screen {
+    position: relative;
+    height: 100%;
+    background: var(--paper);
+    border-radius: 42px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .notch {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 110px;
+    height: 28px;
+    background: #12091a;
+    border-radius: 20px;
+    z-index: 20;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    height: 340px;
+    background: linear-gradient(160deg, var(--accent-1) 0%, var(--accent-2) 100%);
+    border-bottom-left-radius: 50% 40px;
+    border-bottom-right-radius: 50% 40px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  /* Orbit area: icons are placed in JS on a tilted ring */
+  .orbit {
+    position: relative;
+    width: 300px;
+    height: 300px;
+  }
+
+  /* Flat ellipse that reads as a ring tipped away from you */
+  .orbit-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 2px dashed rgba(255, 255, 255, .55);
+    transform: scaleY(.38);
+    pointer-events: none;
+  }
+
+  .orb {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--brand, #fff);
+    color: #fff;
+    border: 2px solid #fff;
+    box-shadow: 0 10px 18px -6px rgba(0, 0, 0, .45);
+    will-change: transform, opacity;
+    -webkit-tap-highlight-color: transparent;
+    transition: box-shadow .2s ease;
+  }
+
+  .orb svg { width: 26px; height: 26px; fill: currentColor; }
+
+  .orb:hover,
+  .orb:focus-visible { box-shadow: 0 16px 26px -6px rgba(0, 0, 0, .55); outline: none; }
+  .orb:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+  /* Photo sits in the middle, under the front icons */
+  .avatar {
+    position: absolute;
+    z-index: 5;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    padding: 5px;
+    background: linear-gradient(135deg, #fff 0%, #ffd1e3 50%, #fff 100%);
+    box-shadow: 0 24px 40px -10px rgba(80, 0, 30, .55), 0 0 0 6px rgba(255, 255, 255, .18);
+  }
+
+  .avatar-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #ffd1e3, #ffe6f0);
+    display: grid;
+    place-items: center;
+    font-size: 50px;
+    font-weight: 800;
+    color: var(--accent-1);
+    overflow: hidden;
+  }
+
+  .avatar-inner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* ---------- Info ---------- */
+  .info {
+    text-align: center;
+    padding: 20px 28px 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .name { font-size: clamp(20px, 6vw, 26px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.2; overflow-wrap: anywhere; }
+  .title { margin-top: 4px; font-size: 15px; color: var(--accent-1); font-weight: 600; overflow-wrap: anywhere; }
+  .company { margin-top: 2px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
+
+  .contacts { margin-top: 16px; width: 100%; display: grid; gap: 10px; }
+
+  .contact-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 16px;
+    border-radius: 16px;
+    background: #fdf2f7;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 14px;
+    text-align: left;
+    transition: transform .2s ease, background .2s ease, box-shadow .2s ease;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .contact-row .val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+
+  .contact-row:hover,
+  .contact-row:focus-visible {
+    background: #fbe1ee;
+    transform: perspective(500px) translateZ(10px) rotateX(-6deg);
+    box-shadow: 0 14px 20px -10px rgba(194, 24, 91, .55);
+    outline: none;
+  }
+
+  .contact-row .dot {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
+    box-shadow: 0 4px 8px -2px rgba(194, 24, 91, .5), inset 0 -2px 0 rgba(0, 0, 0, .12);
+    display: grid;
+    place-items: center;
+  }
+
+  .contact-row .dot svg { width: 16px; height: 16px; fill: #fff; }
+
+  /* ---------- Actions ---------- */
+  .actions {
+    margin: 16px 0 22px;
+    width: 100%;
+    display: grid;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .save-btn {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #2e1a40, var(--ink));
+    color: #fff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #0b0614, 0 14px 24px -10px rgba(27, 16, 36, .6);
+    animation: pulse 2.4s ease-out infinite;
+    transition: transform .12s ease, box-shadow .12s ease, background .25s ease;
+  }
+
+  .save-btn:hover { transform: translateY(-1px); box-shadow: 0 7px 0 #0b0614, 0 18px 26px -10px rgba(27, 16, 36, .6); }
+  .save-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #0b0614, 0 6px 12px -8px rgba(27, 16, 36, .6); }
+  .save-btn:focus-visible,
+  .ghost-btn:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 3px; }
+  .save-btn.saved { background: linear-gradient(180deg, #27a25c, #1f8a4c); box-shadow: 0 6px 0 #14603a; animation: none; }
+
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  .ghost-btn {
+    padding: 13px;
+    border: 2px solid var(--accent-1);
+    border-radius: 16px;
+    background: #fff;
+    color: var(--accent-1);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(194, 24, 91, .2);
+    transition: transform .12s ease, box-shadow .12s ease, background .2s ease;
+  }
+
+  .ghost-btn:hover { background: #fdf2f7; transform: translateY(-1px); }
+  .ghost-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(194, 24, 91, .2); }
+
+  /* ---------- QR modal ---------- */
+  .modal {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    background: rgba(18, 9, 26, .6);
+    display: none;
+    place-items: center;
+    padding: 24px;
+  }
+
+  .modal.open { display: grid; }
+
+  .modal-card {
+    background: #fff;
+    border-radius: 24px;
+    padding: 24px;
+    text-align: center;
+    width: 100%;
+    max-width: 300px;
+  }
+
+  .modal-card h2 { font-size: 18px; font-weight: 800; }
+  .modal-card p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  #qrBox { margin: 16px auto; width: 220px; height: 220px; display: grid; place-items: center; }
+  #qrBox img, #qrBox canvas { width: 220px !important; height: 220px !important; }
+
+  .modal-close {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 14px;
+    background: var(--ink);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* ---------- Edit mode ---------- */
+  .editbar {
+    display: none;
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    z-index: 25;
+    background: #1b1024;
+    color: #fff;
+    border-radius: 18px;
+    padding: 10px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  }
+
+  .editbar-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .editbar button {
+    flex: 1;
+    padding: 11px 6px;
+    border: none;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+  }
+
+  .editbar button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .editbar button.primary { background: var(--accent-2); }
+  .editbar .msg { font-size: 12px; text-align: center; padding-top: 4px; opacity: .85; width: 100%; min-height: 16px; }
+
+  body.editing .editbar { display: block; }
+  body.editing .actions { display: none; }
+  body.editing [contenteditable="true"] {
+    outline: 2px dashed var(--accent-2);
+    outline-offset: 4px;
+    border-radius: 6px;
+    cursor: text;
+  }
+  body.editing .orb,
+  body.editing .avatar { cursor: pointer; }
+  body.editing .contact-row { pointer-events: none; }
+  body.editing .contact-row .val { pointer-events: auto; }
+
+  /* ---------- Animations ---------- */
+  @keyframes pulse {
+    0%   { box-shadow: 0 6px 0 #0b0614, 0 0 0 0 rgba(194, 24, 91, .45); }
+    70%  { box-shadow: 0 6px 0 #0b0614, 0 0 0 12px rgba(194, 24, 91, 0); }
+    100% { box-shadow: 0 6px 0 #0b0614, 0 0 0 0 rgba(194, 24, 91, 0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .save-btn { animation: none; }
+  }
+
+  /* ---------- Small screens: no frame, tighter layout ---------- */
+  @media (max-width: 480px) {
+    body { padding: 0; background: var(--paper); }
+    .phone {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      max-height: none;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+      background: var(--paper);
+    }
+    .screen { border-radius: 0; }
+    .notch { display: none; }
+    .hero { height: 300px; }
+    .orbit { width: 250px; height: 250px; }
+    .avatar { width: 150px; height: 150px; }
+    .avatar-inner { font-size: 42px; }
+    .info { padding: 16px 22px 0; }
+    .contacts { margin-top: 12px; gap: 8px; }
+    .actions { margin: 12px 0 max(18px, env(safe-area-inset-bottom)); }
+  }
+</style>
+</head>
+<body>
+
+<main class="phone">
+  <div class="screen">
+    <div class="notch" aria-hidden="true"></div>
+
+    <header class="hero">
+      <div class="orbit" id="orbit"></div>
+      <div class="avatar" id="avatarWrap" role="img" aria-label="Profile photo">
+        <div class="avatar-inner" id="avatar"></div>
+      </div>
+    </header>
+
+    <section class="info">
+      <h1 class="name" id="name"></h1>
+      <p class="title" id="title"></p>
+      <p class="company" id="company"></p>
+
+      <div class="contacts" id="contacts"></div>
+
+      <div class="actions">
+        <button class="save-btn" id="saveBtn" type="button">Save Contact</button>
+        <div class="row-2">
+          <button class="ghost-btn" id="shareBtn" type="button">Share</button>
+          <button class="ghost-btn" id="qrBtn" type="button">QR code</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="modal" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+      <div class="modal-card">
+        <h2 id="qrTitle">Scan to open my card</h2>
+        <p>Point a phone camera at this code.</p>
+        <div id="qrBox"></div>
+        <button class="modal-close" id="qrClose" type="button">Close</button>
+      </div>
+    </div>
+
+    <div class="editbar" id="editbar">
+      <div class="editbar-wrap">
+        <button type="button" class="primary" id="btnSave">Save</button>
+        <button type="button" id="btnCopy">Copy settings</button>
+        <button type="button" id="btnReset">Reset</button>
+        <button type="button" id="btnExit">Exit</button>
+        <div class="msg" id="msg" role="status" aria-live="polite">Tap name, title, or details to edit. Tap an icon to change its link.</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+/* =========================================================
+   YOUR INFO. Edit here, or open the page with ?edit to change it on screen.
+   Add or remove social lines as you like.
+   ========================================================= */
+const DEFAULT_CARD = {
+  name: "Sean Steve Tenorio",
+  title: "Soon to be future senior web",
+  company: "Kite Inc",
+  photo: "pogi.jpg",          // Put this image in the same folder as this file. Leave "" for initials.
+  phone: "+63 975 189 1557",
+  email: "seansteveleonardtenorio@gmail.com",
+  website: "https://yourdomain.com",
+  socials: [
+    { key: "instagram", label: "Instagram", url: "https://www.instagram.com/kitetenorio" },
+    { key: "facebook",  label: "Facebook",  url: "https://www.facebook.com/share/1cVbMAPPJQ/" },
+    { key: "tiktok",    label: "TikTok",    url: "https://www.tiktok.com/@kite.0330" },
+    { key: "messenger", label: "Messenger", url: "https://m.me/yourusername" },
+    { key: "snapchat",  label: "Snapchat",  url: "https://www.snapchat.com/add/yourusername" },
+    { key: "telegram",  label: "Telegram",  url: "https://t.me/yourusername" }
+  ]
+};
+
+/* Brand colors for each icon (full color) */
+const BRAND = {
+  instagram: "linear-gradient(45deg, #f09433, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888)",
+  facebook:  "#1877f2",
+  tiktok:    "#000000",
+  messenger: "linear-gradient(135deg, #00b2ff, #006aff)",
+  snapchat:  "#fffc00",
+  telegram:  "#229ed9",
+  web:       "#c2185b"
+};
+
+const STORAGE_KEY = "nfc-card-settings";
+const EDIT_MODE = new URLSearchParams(location.search).has("edit");
+const REDUCED_MOTION = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function loadCard() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (saved && typeof saved === "object") return { ...DEFAULT_CARD, ...saved };
+  } catch (e) { /* ignore bad data */ }
+  return JSON.parse(JSON.stringify(DEFAULT_CARD));
+}
+
+let CARD = loadCard();
+
+/* ---------- Icons ---------- */
+const ICONS = {
+  instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3V7a3 3 0 0 0-3-3H7zm5 3.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM17.5 5.8a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4z"/></svg>',
+  facebook:  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.6c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3v3.2h2.8V22h3.4z"/></svg>',
+  tiktok:    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3c.3 2.6 2 4.4 4.6 4.6v3.1c-1.6 0-3.1-.5-4.4-1.3v6.6a5.6 5.6 0 1 1-5.6-5.6c.3 0 .6 0 .9.1v3.2a2.5 2.5 0 1 0 1.6 2.3V3h2.9z"/></svg>',
+  messenger: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2C6.5 2 2 6.1 2 11.2c0 2.9 1.4 5.4 3.6 7.1V22l3.3-1.8c.9.3 1.9.4 3.1.4 5.5 0 10-4.1 10-9.2S17.5 2 12 2zm1 12.4-2.6-2.8-5 2.8 5.5-5.8 2.6 2.8 5-2.8-5.5 5.8z"/></svg>',
+  snapchat:  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-3 0-5 2.2-5 5v2.5c-.7.4-1.5.6-2.3.6-.5 0-.9.4-.9.9 0 .8.9 1.2 2.2 1.6.4.1.6.5.5.8-.4 1.4-1.7 2.4-3.5 2.9-.3.1-.5.4-.4.8 0 .3.4.4.8.4.5 0 1.2.1 1.7.6.3.3.7 1 1.4 1h.2c1.2 0 2.5.6 4.3.6s3.1-.6 4.3-.6h.2c.7 0 1.1-.7 1.4-1 .5-.5 1.2-.6 1.7-.6.4 0 .8-.1.8-.4.1-.4-.1-.7-.4-.8-1.8-.5-3.1-1.5-3.5-2.9-.1-.3.1-.7.5-.8 1.3-.4 2.2-.8 2.2-1.6 0-.5-.4-.9-.9-.9-.8 0-1.6-.2-2.3-.6V7c0-2.8-2-5-5-5z"/></svg>',
+  telegram:  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.5 4.5 2.8 11.7c-.9.4-.9 1 0 1.2l4.8 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.5-2.4 5 3.7c.9.5 1.6.2 1.8-.9L23 5.9c.3-1.2-.5-1.8-1.5-1.4z"/></svg>',
+  web:       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15 15 0 0 0-1.3-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8 8 0 0 1 0-4h3.4a16 16 0 0 0 0 4H4.3zm.8 2h3a15 15 0 0 0 1.3 3.6A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.3-3.6A15 15 0 0 0 8.1 8zM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14 14 0 0 1 0-4h4.6a14 14 0 0 1 0 4zm.3 5.6c.5-1 1-2.3 1.3-3.6h3a8 8 0 0 1-4.3 3.6zm1.7-5.6a16 16 0 0 0 0-4h3.4a8 8 0 0 1 0 4h-3.4z"/></svg>',
+  phone:     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1L6.6 10.8z"/></svg>',
+  email:     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 4 8 5 8-5V6l-8 5-8-5v2z"/></svg>'
+};
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function safeHref(u) {
+  const s = String(u || "").trim();
+  return /^(https?:|tel:|mailto:)/i.test(s) ? s : "#";
+}
+
+/* ---------- 3D orbit ----------
+   Each icon sits on a tilted ring. Icons at the front are larger and brighter,
+   icons at the back are smaller, dimmer, and go behind the photo. */
+let orbs = [];
+let orbitT = 0;          // current rotation in radians
+let orbitR = 120;        // ring radius (set from the real size)
+let orbitRy = 45;        // vertical radius (flattened for the tilt)
+let orbitHalf = 27;      // half the icon size
+let orbitPaused = false;
+
+function layoutOrbit() {
+  const size = document.getElementById("orbit").offsetWidth || 300;
+  orbs.length && (orbitHalf = orbs[0].el.offsetWidth / 2 || 27);
+  orbitR = size / 2 - orbitHalf - 4;
+  orbitRy = orbitR * 0.38;   // matches the .orbit-ring scaleY(.38)
+}
+
+function placeOrbs() {
+  const size = document.getElementById("orbit").offsetWidth || 300;
+  const c = size / 2;
+  orbs.forEach((o, i) => {
+    const a = orbitT + (2 * Math.PI * i) / orbs.length;
+    const x = Math.cos(a) * orbitR;
+    const y = Math.sin(a) * orbitRy;
+    const depth = (Math.sin(a) + 1) / 2;          // 0 = back, 1 = front
+    const scale = 0.7 + 0.4 * depth;
+    o.el.style.transform =
+      `translate3d(${(c + x - orbitHalf).toFixed(1)}px, ${(c + y - orbitHalf).toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+    o.el.style.zIndex = String(Math.round(depth * 10));
+    o.el.style.opacity = (0.55 + 0.45 * depth).toFixed(2);
+  });
+}
+
+let lastFrame = 0;
+function frame(now) {
+  const dt = lastFrame ? (now - lastFrame) / 1000 : 0;
+  lastFrame = now;
+  if (!orbitPaused) orbitT += dt * 0.16;      // about one lap every 40 seconds
+  placeOrbs();
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Render ---------- */
+function render() {
+  document.getElementById("name").textContent = CARD.name;
+  document.getElementById("title").textContent = CARD.title;
+  document.getElementById("company").textContent = CARD.company;
+  document.title = CARD.name + " | Digital Card";
+
+  const avatar = document.getElementById("avatar");
+  const initials = CARD.name.split(" ").filter(Boolean).map(w => w[0]).slice(0, 2).join("").toUpperCase();
+  avatar.textContent = initials;
+  if (CARD.photo) {
+    const img = new Image();
+    img.alt = CARD.name;
+    img.onload = () => { avatar.textContent = ""; avatar.appendChild(img); };
+    img.onerror = () => { avatar.textContent = initials; };
+    img.src = CARD.photo;
+  }
+
+  const orbit = document.getElementById("orbit");
+  const items = CARD.socials.map((s, i) => {
+    const brand = BRAND[s.key] || BRAND.web;
+    const color = s.key === "snapchat" ? "#000" : "#fff";
+    return `<a class="orb" href="${esc(safeHref(s.url))}" target="_blank" rel="noopener noreferrer"
+       data-index="${i}" style="--brand:${brand};color:${color}"
+       aria-label="${esc(s.label)}" title="${esc(s.label)}">${ICONS[s.key] || ICONS.web}</a>`;
+  }).join("");
+  orbit.innerHTML = `<div class="orbit-ring"></div>${items}`;
+
+  orbs = Array.from(orbit.querySelectorAll(".orb")).map(el => ({ el }));
+  layoutOrbit();
+  placeOrbs();
+
+  const rows = [
+    { icon: ICONS.phone, field: "phone",   text: CARD.phone,   href: "tel:" + CARD.phone.replace(/[^\d+]/g, "") },
+    { icon: ICONS.email, field: "email",   text: CARD.email,   href: "mailto:" + CARD.email },
+    { icon: ICONS.web,   field: "website", text: CARD.website.replace(/^https?:\/\//, ""), href: CARD.website }
+  ];
+  document.getElementById("contacts").innerHTML = rows.map(r =>
+    `<a class="contact-row" href="${esc(safeHref(r.href))}">
+       <span class="dot">${r.icon}</span>
+       <span class="val" data-field="${r.field}">${esc(r.text)}</span>
+     </a>`
+  ).join("");
+
+  setEditable(document.body.classList.contains("editing"));
+}
+
+window.addEventListener("resize", () => { layoutOrbit(); placeOrbs(); });
+
+/* ---------- Edit mode ---------- */
+function setEditable(on) {
+  ["name", "title", "company"].forEach(id => {
+    document.getElementById(id).contentEditable = on ? "true" : "false";
+  });
+  document.querySelectorAll(".contact-row .val").forEach(el => {
+    el.contentEditable = on ? "true" : "false";
+  });
+}
+
+function enterEdit() {
+  document.body.classList.add("editing");
+  orbitPaused = true;
+  setEditable(true);
+  showMsg("Tap name, title, or details to edit. Tap an icon to change its link.");
+}
+
+function exitEdit() {
+  document.body.classList.remove("editing");
+  orbitPaused = false;
+  setEditable(false);
+}
+
+function readEditedText() {
+  CARD.name = document.getElementById("name").textContent.trim() || DEFAULT_CARD.name;
+  CARD.title = document.getElementById("title").textContent.trim();
+  CARD.company = document.getElementById("company").textContent.trim();
+  document.querySelectorAll(".contact-row .val").forEach(el => {
+    CARD[el.dataset.field] = el.textContent.trim();
+  });
+}
+
+function showMsg(text) {
+  document.getElementById("msg").textContent = text;
+}
+
+document.getElementById("btnSave").addEventListener("click", () => {
+  readEditedText();
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(CARD));
+    showMsg("Saved on this device. Use Copy settings to make it permanent.");
+  } catch (e) {
+    showMsg("Could not save on this device. Use Copy settings instead.");
+  }
+  render();
+});
+
+document.getElementById("btnCopy").addEventListener("click", async () => {
+  readEditedText();
+  const text = "const DEFAULT_CARD = " + JSON.stringify(CARD, null, 2) + ";";
+  try {
+    await navigator.clipboard.writeText(text);
+    showMsg("Copied. Paste it over DEFAULT_CARD in the file, then upload.");
+  } catch (e) {
+    showMsg("Copy failed. Select the text in the file manually.");
+  }
+});
+
+document.getElementById("btnReset").addEventListener("click", () => {
+  localStorage.removeItem(STORAGE_KEY);
+  CARD = JSON.parse(JSON.stringify(DEFAULT_CARD));
+  render();
+  showMsg("Reset to the default info.");
+});
+
+document.getElementById("btnExit").addEventListener("click", () => {
+  readEditedText();
+  exitEdit();
+  render();
+});
+
+document.getElementById("orbit").addEventListener("click", e => {
+  if (!document.body.classList.contains("editing")) return;
+  const a = e.target.closest("a[data-index]");
+  if (!a) return;
+  e.preventDefault();
+  const i = Number(a.dataset.index);
+  const next = prompt("Link for " + CARD.socials[i].label + ":", CARD.socials[i].url);
+  if (next !== null && next.trim()) {
+    CARD.socials[i].url = next.trim();
+    showMsg("Link updated. Tap Save to keep it.");
+    render();
+  }
+});
+
+document.getElementById("avatarWrap").addEventListener("click", () => {
+  if (!document.body.classList.contains("editing")) return;
+  const next = prompt("Photo file name or link (leave empty for initials):", CARD.photo);
+  if (next !== null) {
+    CARD.photo = next.trim();
+    showMsg("Photo updated. Tap Save to keep it.");
+    render();
+  }
+});
+
+document.getElementById("contacts").addEventListener("click", e => {
+  if (document.body.classList.contains("editing")) e.preventDefault();
+});
+
+/* ---------- Save contact as .vcf ---------- */
+function vc(s) {
+  return String(s || "").replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/;/g, "\\;").replace(/\r?\n/g, "\\n");
+}
+
+function saveContact() {
+  const parts = CARD.name.trim().split(/\s+/);
+  const given = parts[0] || "";
+  const family = parts.length > 1 ? parts.slice(1).join(" ") : "";
+
+  const vcf = [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    `FN:${vc(CARD.name)}`,
+    `N:${vc(family)};${vc(given)};;;`,
+    `ORG:${vc(CARD.company)}`,
+    `TITLE:${vc(CARD.title)}`,
+    `TEL;TYPE=CELL:${vc(CARD.phone)}`,
+    `EMAIL:${vc(CARD.email)}`,
+    `URL:${vc(CARD.website)}`,
+    ...CARD.socials.map(s => `URL;X-SOCIALPROFILE;type=${vc(s.label)}:${vc(s.url)}`),
+    "END:VCARD"
+  ].join("\r\n");
+
+  const blob = new Blob([vcf], { type: "text/vcard;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = (CARD.name.replace(/\s+/g, "_") || "contact") + ".vcf";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+  const btn = document.getElementById("saveBtn");
+  btn.textContent = "Saved!";
+  btn.classList.add("saved");
+  clearTimeout(btn._t);
+  btn._t = setTimeout(() => {
+    btn.textContent = "Save Contact";
+    btn.classList.remove("saved");
+  }, 2000);
+}
+
+document.getElementById("saveBtn").addEventListener("click", saveContact);
+
+/* ---------- Share ---------- */
+document.getElementById("shareBtn").addEventListener("click", async () => {
+  const data = { title: CARD.name, text: CARD.title + " at " + CARD.company, url: location.href };
+  try {
+    if (navigator.share) {
+      await navigator.share(data);
+    } else {
+      await navigator.clipboard.writeText(location.href);
+      alert("Link copied. Paste it anywhere to share my card.");
+    }
+  } catch (e) { /* user cancelled */ }
+});
+
+/* ---------- QR code ---------- */
+let qrMade = false;
+function openQR() {
+  const box = document.getElementById("qrBox");
+  if (!qrMade && window.QRCode) {
+    new QRCode(box, { text: location.href, width: 220, height: 220, colorDark: "#1b1024", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M });
+    qrMade = true;
+  }
+  document.getElementById("qrModal").classList.add("open");
+  document.getElementById("qrClose").focus();
+}
+
+function closeQR() {
+  document.getElementById("qrModal").classList.remove("open");
+  document.getElementById("qrBtn").focus();
+}
+
+document.getElementById("qrBtn").addEventListener("click", openQR);
+document.getElementById("qrClose").addEventListener("click", closeQR);
+document.getElementById("qrModal").addEventListener("click", e => {
+  if (e.target.id === "qrModal") closeQR();
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closeQR();
+});
+
+/* Start */
+render();
+if (EDIT_MODE) enterEdit();
+if (REDUCED_MOTION) {
+  orbitPaused = true;          // icons stay still for people who prefer less motion
+  placeOrbs();
+} else {
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
